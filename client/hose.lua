@@ -91,7 +91,7 @@ function Nozzle.readyTornCopy()
     end
 end
 
---- ITS GRIP. GTA gives the torn pump's model almost no grip on the ground (Josh, 11 Nov: pushed, it slid on as if on
+--- ITS GRIP. GTA gives the torn pump's model almost no grip on the ground (pushed, it slid on as if on
 --- ice, and crept by itself with nothing tied to it), and a model's surface is not a script's to change. So the game
 --- that runs it slows its sliding itself while it is on the ground, as a heavy steel pump on concrete would: by GRIP
 --- metres a second (Config.Hose.TornGrip), every second it slides, down to a stop. A stronger pull (the hose, a car)

@@ -117,7 +117,7 @@ Config.PumpCircle = {
     },
 }
 
--- The nozzle's own circle (Josh, 2 Nov): Take Nozzle and Put Nozzle Away are on a circle where each side's nozzle
+-- The nozzle's own circle: Take Nozzle and Put Nozzle Away are on a circle where each side's nozzle
 -- hangs; paying, filling and stopping stay on the pump's circle above. It is seen from and used from as far as the
 -- pump's circle. Placed the same way: stand at a pump, type /actionplace whip_fuel:nozzle, aim at the nozzle and
 -- press E, and paste the line it copies into PlacingByModel.

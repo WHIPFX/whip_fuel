@@ -57,7 +57,7 @@ end
 
 --- Where the hose goes into the nozzle as it really sits on the car, in the car's space: read off the tied nozzle once
 --- the game has put it there, as whip_rope reads the nozzle in a hand (which always lines up). Worked out from the
---- tie's numbers instead (turned), the hose ended beside the handle, a little or a lot (Josh, 7 Nov). Waits a few
+--- tie's numbers instead (turned), the hose ended beside the handle, a little or a lot. Waits a few
 --- frames: from a thread. Nil when the nozzle never shows tied.
 local function hoseEndOnCar(veh, obj)
     local e = Nozzle.HOSE_END
