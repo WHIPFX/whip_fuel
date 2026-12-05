@@ -20,6 +20,7 @@
 ]]
 
 local ROPE = 'whip_rope'
+local ROPE_NEEDS = '1.1.0'   -- the whip_rope the hose is built for: an older one is said in the console
 
 --- [key] = { id, origin, tailType }: each nozzle's hose, its pump end and what its other end is on
 local hoses = {}
@@ -30,6 +31,28 @@ local keyOfId = {}
 local torn = {}
 
 local function ropeRunning() return GetResourceState(ROPE) == 'started' end
+
+--- Is version `have` at least `need` (by number: '1.10.0' is past '1.9.2')?
+local function atLeast(have, need)
+    local a, b = {}, {}
+    for n in tostring(have):gmatch('%d+') do a[#a + 1] = tonumber(n) end
+    for n in tostring(need):gmatch('%d+') do b[#b + 1] = tonumber(n) end
+    for i = 1, math.max(#a, #b) do
+        local x, y = a[i] or 0, b[i] or 0
+        if x ~= y then return x > y end
+    end
+    return true
+end
+
+--- whip_rope older than the hose is built for: said in the console (its hose still works, as that version draws it).
+local function checkRopeVersion()
+    if not ropeRunning() then return end
+    local have = GetResourceMetadata(ROPE, 'version', 0) or '0'
+    if not atLeast(have, ROPE_NEEDS) then
+        print(('[whip_fuel] the hose needs whip_rope %s or newer, and this is %s: update whip_rope'):format(ROPE_NEEDS,
+            have))
+    end
+end
 
 --- A hose is drawn: the setting, and whip_rope there to draw it.
 Fuel.hoseDrawn = function() return Config.Hose.Enabled ~= false and ropeRunning() end
@@ -479,11 +502,13 @@ AddEventHandler('onResourceStop', function(res)
 end)
 AddEventHandler('onResourceStart', function(res)
     if res ~= ROPE then return end
+    checkRopeVersion()
     CreateThread(function()
         Wait(1000)   -- its own registrations first
         drawMissing()
     end)
 end)
+checkRopeVersion()
 
 -- Hoses turned on in /whip: drawn for the nozzles already out. Off: taken away (their cars pull them out after)
 Whip.onConfigChanged('Hose.Enabled', function(on)

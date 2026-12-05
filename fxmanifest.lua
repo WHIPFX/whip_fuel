@@ -28,7 +28,7 @@ server_scripts {
     'server/tank.lua',       -- the fuel stat, and the engine held off on an empty tank
     'server/pumps.lua',      -- the nozzles, the fills, the money
     'server/jerry_can.lua',  -- pouring a can into a car, filling one at a pump
-    'server/hose.lua',       -- the pump's hose, with whip_rope when it runs
+    'server/hose.lua',       -- the pump's hose, with whip_rope (1.1.0 or newer) when it runs
 }
 
 -- the modern pumps' screens and the old pumps' dials

@@ -23,8 +23,8 @@ drive.
 ## Requirements
 
 - `whip_core`.
-- Optional: [whip_rope](https://github.com/WHIPFX/whip_rope) for the hose. Without it, a car that drives off pulls the
-  nozzle out and it goes back on its pump.
+- Optional: [whip_rope](https://github.com/WHIPFX/whip_rope) 1.1.0 or newer for the hose (an older one is said in the
+  server console). Without it, a car that drives off pulls the nozzle out and it goes back on its pump.
 - Optional: [whip_gunny](https://github.com/WHIPFX/whip_gunny) for the jerry can.
 
 ## Installation
