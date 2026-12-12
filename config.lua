@@ -231,6 +231,26 @@ Config.Hose = {
     LeakSeconds = 20,
     -- true: the island it stood on catches fire. Off: a pump on fire blows up before it can be dragged away.
     FireAtBase = false,
+
+    -- THE STRAIN (client/strain.lua): a pump does not give way the moment its hose goes taut. The car pulling on it is
+    -- held back, harder the further it pulls, and the pump gives in stages: it creaks, it cracks, it comes away. Torn
+    -- off, its weight on the ground holds the car back while it drags it, and dragged far enough the hose snaps off the
+    -- car. A car that goes taut fast (YankSpeed) tears it at once. BreakStretch above stays as the backstop.
+    Strain = {
+        Enabled = true,
+        Start = 0.05,        -- stretched this far past its length (5%), the pump starts to hold the car back
+        Full = 0.25,         -- and here holds it still (never past BreakStretch: that tears it at once)
+        HoldDecel = 14.0,    -- m/s²: how hard it holds at Full (less before it); most cars pull 4 to 8
+        Seconds = 3.0,       -- held at Full this long, it comes away (at half the pull, twice as long)
+        Stages = { 0.3, 0.7 }, -- share of that when it creaks (dust off its base), and cracks (sparks, concrete)
+        YankSpeed = 9.0,     -- m/s (about 32 km/h) away from the pump as the hose goes taut: torn at once
+        -- By the car's weight, against Reference kg: heavier holds less, tears sooner (HoldDecel and Seconds divided by
+        -- the ratio) and yanks slower (YankSpeed by its square root); the ratio kept within Min and Max. nil: every car alike
+        ByMass = { Reference = 1500.0, Min = 0.4, Max = 3.0 },
+        DragShare = 0.05,    -- share of the torn pump's drag on the ground (TornMass, TornGrip) the car feels
+        SnapMetres = 0,      -- the car this far from the island with the torn pump: its hose snaps off the car. 0: never
+                             -- (it stays on till someone unplugs it)
+    },
 }
 
 -- ============================================================================
