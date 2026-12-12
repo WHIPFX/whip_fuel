@@ -91,6 +91,16 @@ function Nozzle.readyTornCopy()
     end
 end
 
+--- The loose copy of this side's pump, torn off and let go (dragged), on this game; nil otherwise. Either side's key
+--- (client/strain.lua: the car dragging it feels its weight).
+function Nozzle.tornCopy(key)
+    local prefix = Pumps.prefixOf(key)
+    for k, t in pairs(torn) do
+        if t.free and Pumps.prefixOf(k) == prefix then return copyOf(t) end
+    end
+    return nil
+end
+
 --- ITS GRIP. GTA gives the torn pump's model almost no grip on the ground (pushed, it slid on as if on
 --- ice, and crept by itself with nothing tied to it), and a model's surface is not a script's to change. So the game
 --- that runs it slows its sliding itself while it is on the ground, as a heavy steel pump on concrete would: by GRIP

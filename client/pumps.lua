@@ -728,8 +728,22 @@ local function startHoldThread()
         -- The hold walk while it is in the hand
         local walk = Config.Pump.HoldWalk
         if walk then core():SetWalkOverride(walk) end
+        -- The arm that holds it (upper body only, walking on): steady at the side, as a jerry can is carried, instead
+        -- of swinging the nozzle about with the walk. Played again whenever something else ended it.
+        local hold = type(Config.Pump.HoldAnim) == 'table' and Config.Pump.HoldAnim or nil
+        local holdAt = 0
         while Nozzle.myKey do
             local ped = PlayerPedId()
+            if hold and GetGameTimer() >= holdAt then
+                holdAt = GetGameTimer() + 250
+                if not IsEntityPlayingAnim(ped, hold.dict, hold.name, 3) and not IsPedRagdoll(ped)
+                    and not IsPedInAnyVehicle(ped, true) then
+                    RequestAnimDict(hold.dict)
+                    if HasAnimDictLoaded(hold.dict) then
+                        TaskPlayAnim(ped, hold.dict, hold.name, 4.0, -4.0, -1, 49, 0.0, false, false, false)
+                    end
+                end
+            end
             -- Fists away, and X drops it
             blockFor(HOLD_BLOCKED)
             if IsDisabledControlJustPressed(0, 73) or IsControlJustPressed(0, 73) then dropNozzle() end
@@ -743,6 +757,9 @@ local function startHoldThread()
             Wait(0)
         end
         blockFor(nil)
+        if hold and IsEntityPlayingAnim(PlayerPedId(), hold.dict, hold.name, 3) then
+            StopAnimTask(PlayerPedId(), hold.dict, hold.name, 2.0)
+        end
         if Whip.isReady() then
             core():HideText()
             if walk then core():SetWalkOverride(nil) end
