@@ -66,6 +66,8 @@ Config.Pump = {
     CarReach = 5.0,      -- How close to a car you stand to put a nozzle in or take it out (the server allows 1 m more)
     CarMayRoll = 1.5,    -- How far a car may move while it fills. Further, and the fill stops ("The car moved away")
     HoldWalk = 'clipset@move@trash_fast_turn',   -- The walk while a nozzle is in the hand (the trash-bag walk). nil: their own
+    -- The arm that holds it, upper body only (walking on): steady at the side, as a jerry can is carried. nil: none
+    HoldAnim = { dict = 'move_weapon@jerrycan@generic', name = 'idle' },
 
     GroundSeconds = 30,  -- A nozzle left on the ground goes back on its pump after this
     IdleMinutes = 5,     -- A nozzle left in a car with nothing done at its pump goes back after this
