@@ -28,10 +28,9 @@ local function tankFull(veh)
     return fuel ~= nil and fuel >= 100
 end
 
---- A refusal said on the circle the player used.
+--- A refusal said on the circle the player used, to them alone.
 local function refuse(ctx, text)
-    ctx.flash(230, 70, 70)
-    ctx.status(text, 2500)
+    ctx.refuse(text)
 end
 
 -- ============================================

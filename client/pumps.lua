@@ -848,8 +848,7 @@ local function takeNozzle(ctx)
     -- A weapon in the hands is put away first, or it would drop the nozzle
     if not core():FreeHands() then
         Nozzle.busy = false
-        ctx.flash(230, 70, 70)
-        ctx.status('Your hands are full', 2500)
+        ctx.refuse('Your hands are full')
         return
     end
     local ok, why = core():Callback('whip_fuel:takeNozzle', key:sub(-1), at.x, at.y, at.z, model, at.x, at.y, at.z, heading)
@@ -861,16 +860,14 @@ local function takeNozzle(ctx)
         return
     end
     if ok ~= true then
-        ctx.flash(230, 70, 70)
-        ctx.status(why or 'No answer from the pump', 2500)
+        ctx.refuse(why or 'No answer from the pump')
         return
     end
     -- The server says so too (whip_fuel:hand); this turns the circle at once.
     Nozzle.myKey, myPump = key, at
     putAwayAfter = GetGameTimer() + PUT_AWAY_GRACE_MS
     startHoldThread()
-    ctx.flash(60, 220, 90)
-    ctx.status('Nozzle out', 2000)
+    ctx.succeed('Nozzle out')
 end
 
 --- This side's nozzle in a car: pour `amount` ('full', '25', '50', '75'), paid now by `payment`, change back at the end.
@@ -884,12 +881,10 @@ local function startPumping(ctx, key, amount, payment)
         local i = faces[key]
         local veh = i and entityOf(i.car)
         if veh then quotes[veh] = nil end   -- the server disagreed with the price (a full tank, a car gone)
-        ctx.flash(230, 70, 70)
-        ctx.status(why or 'Cannot refuel that', 2500)
+        ctx.refuse(why or 'Cannot refuel that')
         return
     end
-    ctx.flash(60, 220, 90)
-    ctx.status(('Refuelling — $%d'):format(res.price or 0), 2500)
+    ctx.succeed(('Refuelling — $%d'):format(res.price or 0))
 end
 
 --- The spill: this side's nozzle on the ground or in a hand, started anyway (paid for).
@@ -899,8 +894,7 @@ local function startSpray(ctx, key, payment)
     local res, why = core():Callback('whip_fuel:spray', key, payment)
     starting = false
     if type(res) ~= 'table' then
-        ctx.flash(230, 70, 70)
-        ctx.status(why or 'Nothing happened', 2500)
+        ctx.refuse(why or 'Nothing happened')
     end
 end
 
