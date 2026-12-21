@@ -943,6 +943,29 @@ function Fuel.breakaway(key)
     return true
 end
 
+--- The hose snapped off a car dragging its torn pump (Config.Hose.Strain.SnapMetres from its island): the nozzle out
+--- of the car onto the ground beside it, nobody's, as if unplugged (gone in Config.Pump.TornMinutes), and the car free.
+--- Answers where it fell.
+function Fuel.snapOff(key)
+    local nozzle = nozzles[key]
+    if not nozzle or nozzle.state ~= 'torn' then return nil end
+    local obj = nozzleObject(nozzle.car.objNetId)
+    local car = NetworkGetEntityFromNetworkId(nozzle.car.netId)
+    local at = obj and GetEntityCoords(obj)
+        or (car and car ~= 0 and DoesEntityExist(car) and GetEntityCoords(car))
+        or vector3(nozzle.pump.x, nozzle.pump.y, nozzle.pump.z)
+    deleteNozzleObject(nozzle.car.objNetId)
+    local netId = makeGroundNozzle(vector3(at.x, at.y, at.z + 0.2))
+    if not netId then
+        Fuel.returnNozzle(key, 'expired')
+        return at
+    end
+    nozzle.state, nozzle.car, nozzle.objNetId, nozzle.since = 'dead', nil, netId, GetGameTimer()
+    faceSync(key)
+    TriggerEvent('whip_fuel:nozzleDropped', { key = key, nozzleNetId = netId, dead = true })
+    return at
+end
+
 --- This nozzle's pump was blown up where it stands: no hose holds to it, so both its sides' nozzles go back, and a
 --- car with one in is free. (A torn-off pump's are left to their own clock.)
 function Fuel.pumpDestroyed(key)
@@ -961,7 +984,9 @@ CreateThread(function()
     while true do
         Wait(500)
         local now = GetGameTimer()
-        local back, toGround = {}, {}
+        local back, toGround, snapped = {}, {}, {}
+        local strain = Config.Hose.Strain or {}
+        local snapAt = strain.Enabled ~= false and tonumber(strain.SnapMetres) or nil
         for key, n in pairs(nozzles) do
             if n.state == 'hand' then
                 -- The holder gone, or walked off further than the hose reaches. On a torn pump the leash means
@@ -996,6 +1021,10 @@ CreateThread(function()
                 if not car or car == 0 or not DoesEntityExist(car) then
                     n.state, n.car, n.since = 'dead', nil, now
                     faceSync(key)
+                elseif snapAt and snapAt > 0 then
+                    -- Dragged that far from its island: the hose snaps off the car (Fuel.snapOff)
+                    local p = n.pump
+                    if #(GetEntityCoords(car) - vector3(p.x, p.y, p.z)) > snapAt then snapped[#snapped + 1] = key end
                 end
             elseif n.state == 'dead' then
                 if now - n.since > tornMs() then back[#back + 1] = { key, 'expired' } end
@@ -1004,6 +1033,10 @@ CreateThread(function()
         if Whip.isReady() then
             for _, key in ipairs(toGround) do handToGround(key) end
             for _, b in ipairs(back) do Fuel.returnNozzle(b[1], b[2]) end
+            for _, key in ipairs(snapped) do
+                local at = Fuel.snapOff(key)
+                if at and Fuel.strainSay then Fuel.strainSay(key, 4, at) end
+            end
         end
 
         for key, untilMs in pairs(errorUntil) do

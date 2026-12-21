@@ -20,6 +20,7 @@ client_scripts {
     'client/pumps.lua',    -- the pump's circle, its holsters and screen, the nozzle in your hand, the spill
     'client/car.lua',      -- the nozzle at a car's filler, the jerry can at its doors
     'client/hose.lua',     -- a pump torn off its island, dragged on its hose, leaking petrol
+    'client/strain.lua',   -- a car pulling on its pump: held back, the pump creaking, cracking, torn, dragged
     'client/stations.lua', -- the fuel stations' map icons
     'client/dials.lua',    -- the old pumps' rolling counters; after pumps.lua
 }

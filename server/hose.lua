@@ -178,6 +178,7 @@ local function tailTo(key, e)
     local h = hoses[key]
     if not h then return end
     h.tailType, h.tailNetId = e.type, e.netId
+    h.stage = nil   -- a fresh pull, in a fresh car (THE STRAIN, below)
     pcall(function() exports[ROPE]:SetRopeEnd(h.id, 'tail', e) end)
 end
 
@@ -436,19 +437,70 @@ Whip.register(function()
     }, tornCopyFree)
 end)
 
---- A hose pulled past BreakStretch: only while its nozzle is in a car and its pump still on its island (on a torn
---- pump the hoses just pull: the cars and the pump on one another).
-AddEventHandler('whip_rope:ropeStretched', function(id, resource)
-    if resource ~= GetCurrentResourceName() then return end
-    local key = keyOfId[id]
-    local h = key and hoses[key]
-    if not h or torn[Pumps.prefixOf(key)] or h.tailType ~= 'vehicle' then return end
-    -- A pump with a loose copy comes away; any other's hose breaks off at the car (Config.Hose.TornModels)
+-- ============================================================================
+-- THE STRAIN (client/strain.lua: the game that drives the car feels the pump hold, and says how far it has given)
+-- ============================================================================
+
+--- One step of a pump giving way, to every game (client/strain.lua plays it at `at` when near): 1 it creaks, 2 it
+--- cracks, 3 it comes away, 4 its hose snaps off the car dragging it (server/pumps.lua).
+function Fuel.strainSay(key, stage, at)
+    if type(at) ~= 'table' then return end
+    TriggerClientEvent('whip_fuel:strain', -1, key, stage, { x = at.x + 0.0, y = at.y + 0.0, z = at.z + 0.0 })
+end
+
+--- Where a hose leaves its pump, in the world.
+local function outletPoint(h)
+    local o = h.origin
+    return o.point or o.pos or o.worldPos
+end
+
+--- The pump pulled off: a pump with a loose copy comes away; any other's hose breaks off at the car
+--- (Config.Hose.TornModels). Said once to every game.
+local function tear(key, h, why)
+    if h.stage ~= 3 then
+        h.stage = 3
+        Fuel.strainSay(key, 3, outletPoint(h))
+        tearSay(key, 'pulled off by %s', why or 'the strain')
+    end
     if h.origin.type == 'object' and tornByModel[unsigned(h.origin.model)] then
         askForCopy(key, h)
     else
         Fuel.breakaway(key)
     end
+end
+
+--- The car's game says its pump has given this far (1 creaking, 2 cracking, 3 off). Believed only from the game that
+--- runs the car its hose is on, with its pump still on its island and the car the hose's length (less its own size)
+--- from it; and only forward (3 again: the ask for the copy again, which askForCopy keeps to one).
+local function strained(src, _, key, stage)
+    local h = hoses[key]
+    if not h or h.tailType ~= 'vehicle' or torn[Pumps.prefixOf(key)] then return end
+    if stage < 3 and (h.stage or 0) >= stage then return end
+    local car = h.tailNetId and NetworkGetEntityFromNetworkId(h.tailNetId)
+    if not car or car == 0 or not DoesEntityExist(car) or NetworkGetEntityOwner(car) ~= src then return end
+    local o = outletPoint(h)
+    if not o or #(GetEntityCoords(car) - vector3(o.x, o.y, o.z)) < (Config.Hose.Length or 3.0) - 1.5 then return end
+    if stage >= 3 then return tear(key, h, 'the strain (its car game)') end
+    h.stage = stage
+    Fuel.strainSay(key, stage, o)
+end
+
+Whip.register(function()
+    exports.whip_core:SecureEvent('whip_fuel:strain', {
+        rateLimit = 200, burst = 3,
+        params = { { 'key', 'string', 64 }, { 'stage', 'int', 1, 3 } },
+    }, strained)
+end)
+
+--- A hose pulled past BreakStretch: only while its nozzle is in a car and its pump still on its island (on a torn
+--- pump the hoses just pull: the cars and the pump on one another). The backstop to the strain: a yank that no game
+--- held back tears it all the same.
+AddEventHandler('whip_rope:ropeStretched', function(id, resource)
+    if resource ~= GetCurrentResourceName() then return end
+    local key = keyOfId[id]
+    local h = key and hoses[key]
+    if not h or torn[Pumps.prefixOf(key)] or h.tailType ~= 'vehicle' then return end
+    tear(key, h, ('the whip_rope watch: stretched past BreakStretch %.2f'):format(Config.Hose.BreakStretch or 0.35))
 end)
 
 --- Its pump blown up where it stands: nothing holds the hose, so its nozzle goes back (a car with it in is free).
